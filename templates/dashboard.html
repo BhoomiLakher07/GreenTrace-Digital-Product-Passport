@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Overview{% endblock %}
+{% block breadcrumb %}Overview{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><div class="eyebrow"><span class="eyebrow-line"></span> YOUR SUSTAINABILITY WORKSPACE</div><h1>Product overview<span class="heading-period">.</span></h1><p class="subheading">Track products, trace every milestone, and make circularity visible.</p></div>
+  <a class="btn btn-primary" href="{{ url_for('add_product') }}"><i data-lucide="plus"></i> Add product</a>
+</div>
+<div class="welcome-banner"><div class="welcome-copy"><span class="banner-kicker"><i data-lucide="sparkles"></i> YOUR CIRCULARITY SNAPSHOT</span><h2>Better products start with<br><em>better information.</em></h2><p>Every product has a story. Keep yours transparent from origin to next life.</p><a class="banner-link" href="{{ url_for('sustainability') }}">View sustainability report <i data-lucide="arrow-up-right"></i></a></div><div class="banner-art"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="planet"><i data-lucide="leaf"></i></div><div class="float-tag tag-top"><i data-lucide="recycle"></i> Circular by design</div><div class="float-tag tag-bottom"><span class="tiny-dot"></span> Lifecycle connected</div></div></div>
+<div class="section-title-row"><div><h2>At a glance</h2><p>Live metrics from your product database</p></div><span class="updated-label"><i data-lucide="refresh-cw"></i> Auto-calculated</span></div>
+<div class="stats-grid">
+  <article class="stat-card"><div class="stat-top"><span class="stat-icon green"><i data-lucide="package-check"></i></span><span class="stat-label">Total products</span><span class="stat-trend"><i data-lucide="database"></i></span></div><div class="stat-value">{{ total }}</div><div class="stat-foot"><span class="mini-bar"></span> Registered in the system</div></article>
+  <article class="stat-card"><div class="stat-top"><span class="stat-icon blue"><i data-lucide="scan-eye"></i></span><span class="stat-label">In active use</span><span class="stat-trend"><i data-lucide="activity"></i></span></div><div class="stat-value">{{ in_use }}</div><div class="stat-foot">Products with an active lifecycle</div></article>
+  <article class="stat-card"><div class="stat-top"><span class="stat-icon amber"><i data-lucide="wrench"></i></span><span class="stat-label">Under repair</span><span class="stat-trend"><i data-lucide="clock-3"></i></span></div><div class="stat-value">{{ repair }}</div><div class="stat-foot">Products in service or repair</div></article>
+  <article class="stat-card"><div class="stat-top"><span class="stat-icon purple"><i data-lucide="recycle"></i></span><span class="stat-label">Recycled</span><span class="stat-trend"><i data-lucide="leaf"></i></span></div><div class="stat-value">{{ recycled }}</div><div class="stat-foot">{{ avg_recycled }}% average recycled content</div></article>
+</div>
+<div class="dashboard-grid">
+  <section class="panel chart-panel"><div class="panel-heading"><div><h3>Lifecycle distribution</h3><p>Where products are in their journey</p></div><span class="panel-menu"><i data-lucide="ellipsis"></i></span></div><div class="chart-wrap"><canvas id="lifecycleChart"></canvas><div class="chart-center"><strong>{{ total }}</strong><span>products</span></div></div><div class="chart-legend" id="chartLegend"></div></section>
+  <section class="panel activity-panel"><div class="panel-heading"><div><h3>Recent activity</h3><p>Latest lifecycle milestones</p></div><a class="text-link" href="{{ url_for('products') }}">View all <i data-lucide="arrow-up-right"></i></a></div>
+  {% if events %}<div class="activity-list">{% for event in events %}<div class="activity-item"><span class="activity-icon"><i data-lucide="{{ 'recycle' if event.event_type == 'Recycled' else ('wrench' if event.event_type == 'Under Repair' else 'package-check') }}"></i></span><div class="activity-main"><strong>{{ event.event_type }}</strong><p>{{ event.product_name }} · {{ event.product_code }}</p><small>{{ event.location or 'Location not specified' }}</small></div><time>{{ event.event_date }}</time></div>{% endfor %}</div>{% else %}<div class="empty-state"><i data-lucide="activity"></i><p>No activity yet.</p></div>{% endif %}
+  </section>
+</div>
+<section class="panel table-panel"><div class="panel-heading"><div><h3>Recently registered products</h3><p>Your latest additions to GreenTrace</p></div><a class="btn btn-light btn-sm" href="{{ url_for('products') }}">All products <i data-lucide="arrow-right"></i></a></div>
+<div class="table-scroll"><table><thead><tr><th>PRODUCT</th><th>PRODUCT ID</th><th>CATEGORY</th><th>STATUS</th><th>RECYCLED CONTENT</th><th></th></tr></thead><tbody>
+{% for p in recent %}<tr><td><div class="product-cell"><span class="product-thumb {{ 'thumb-electronics' if p.category == 'Electronics' else ('thumb-clothing' if p.category == 'Clothing' else 'thumb-general') }}"><i data-lucide="{{ 'laptop' if p.category == 'Electronics' else ('shirt' if p.category == 'Clothing' else 'package') }}"></i></span><span><strong>{{ p.name }}</strong><small>{{ p.manufacturer }}</small></span></div></td><td><code>{{ p.product_code }}</code></td><td>{{ p.category }}</td><td><span class="status-badge {{ p.status|lower|replace(' ', '-') }}">{{ p.status }}</span></td><td><div class="progress-cell"><span>{{ p.recycled_percent|int }}%</span><div class="progress"><span style="width:{{ p.recycled_percent }}%"></span></div></div></td><td><a class="row-action" href="{{ url_for('product_detail', product_id=p.id) }}"><i data-lucide="arrow-up-right"></i></a></td></tr>{% endfor %}
+{% if not recent %}<tr><td colspan="6" class="empty-table">No products registered yet. Add your first product to begin.</td></tr>{% endif %}
+</tbody></table></div></section>
+<form method="post" action="{{ url_for('reset_demo') }}" class="reset-row" onsubmit="return confirm('Reset all products to the original demo data? This will remove changes you made.');"><span><i data-lucide="rotate-ccw"></i> Need the original sample data for your presentation?</span><button class="text-button" type="submit">Reset demo data</button></form>
+{% endblock %}
+{% block scripts %}<script>
+const statusCounts = {{ status_counts|tojson }};
+const labels = Object.keys(statusCounts);
+const values = Object.values(statusCounts);
+const palette = ['#2e7d57','#8dbba1','#d9a441','#7997d4','#b3a2d8','#d58c78','#6ba7a1','#9ca3af','#4b7564'];
+if (document.getElementById('lifecycleChart')) {
+ const chart = new Chart(document.getElementById('lifecycleChart'), {type:'doughnut',data:{labels:labels,datasets:[{data:values,backgroundColor:labels.map((_,i)=>palette[i%palette.length]),borderWidth:0,hoverOffset:5}]},options:{cutout:'76%',maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'#19382d',padding:12,displayColors:true}}}});
+ const legend=document.getElementById('chartLegend');
+ labels.forEach((label,i)=>{legend.insertAdjacentHTML('beforeend',`<span><i style="background:${palette[i%palette.length]}"></i>${label}<b>${values[i]}</b></span>`)});
+}
+</script>{% endblock %}

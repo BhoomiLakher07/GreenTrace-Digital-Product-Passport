@@ -11,3 +11,8 @@ uploads/*
 !uploads/.gitkeep
 reports/*
 !reports/.gitkeep
+# Local SQLite database
+passport.db
+
+# Generated QR code images
+static/qrcodes/*.png

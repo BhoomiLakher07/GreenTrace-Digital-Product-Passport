@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ mode }} product{% endblock %}
+{% block breadcrumb %}{{ mode }} product{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> PRODUCT REGISTRY</div><h1>{{ mode }} product<span class="heading-period">.</span></h1><p class="subheading">Create a reliable digital identity with key product details.</p></div><a class="btn btn-light" href="{{ url_for('products') }}"><i data-lucide="arrow-left"></i> Back to products</a></div>
+<form method="post" class="form-layout">
+<section class="panel form-panel"><div class="form-section-heading"><span class="form-section-icon"><i data-lucide="package"></i></span><div><h3>Product identity</h3><p>Core information used to identify and trace this product.</p></div></div>
+<div class="form-grid"><label class="field"><span>Product name <b>*</b></span><input name="name" required maxlength="120" value="{{ product.get('name','') }}" placeholder="e.g. EcoSip Steel Bottle"></label>
+<label class="field"><span>Unique product ID <b>*</b></span><input name="product_code" required maxlength="40" value="{{ product.get('product_code','') }}" placeholder="e.g. ESP-1001" {{ 'readonly' if mode == 'Edit' else '' }}><small>Unique code printed on the product label.</small></label>
+<label class="field"><span>Category <b>*</b></span><select name="category" required>{% for c in categories %}<option value="{{ c }}" {{ 'selected' if product.get('category','')==c else '' }}>{{ c }}</option>{% endfor %}</select></label>
+<label class="field"><span>Manufacturer <b>*</b></span><input name="manufacturer" required value="{{ product.get('manufacturer','') }}" placeholder="Manufacturer or brand"></label>
+<label class="field"><span>Country of origin <b>*</b></span><input name="origin" required value="{{ product.get('origin','') }}" placeholder="e.g. India"></label>
+<label class="field"><span>Manufacturing date <b>*</b></span><input type="date" name="manufacturing_date" required value="{{ product.get('manufacturing_date','') }}"></label></div></section>
+<section class="panel form-panel"><div class="form-section-heading"><span class="form-section-icon"><i data-lucide="leaf"></i></span><div><h3>Materials & sustainability</h3><p>Record material composition and illustrative environmental metrics.</p></div></div>
+<div class="form-grid"><label class="field field-wide"><span>Materials used</span><input name="materials" value="{{ product.get('materials','') }}" placeholder="e.g. stainless steel, recycled plastic"></label>
+<label class="field"><span>Recycled content (%)</span><input type="number" name="recycled_percent" min="0" max="100" step="0.1" value="{{ product.get('recycled_percent',0) }}" placeholder="0–100"></label>
+<label class="field"><span>Carbon footprint (kg CO₂e)</span><input type="number" name="carbon_footprint" min="0" step="0.01" value="{{ product.get('carbon_footprint',0) }}" placeholder="e.g. 4.5"></label>
+<label class="field"><span>Warranty</span><input name="warranty" value="{{ product.get('warranty','') }}" placeholder="e.g. 2 years"></label>
+<label class="field"><span>Current status</span><select name="status">{% for s in statuses %}<option value="{{ s }}" {{ 'selected' if product.get('status','Manufactured')==s else '' }}>{{ s }}</option>{% endfor %}</select></label>
+<label class="field field-wide"><span>Product description</span><textarea name="description" rows="4" placeholder="Brief product overview...">{{ product.get('description','') }}</textarea></label></div><div class="form-note"><i data-lucide="info"></i><span>Use verified information where available. Demo sustainability figures are illustrative and should not be treated as certified measurements.</span></div></section>
+<div class="form-actions"><a class="btn btn-light" href="{{ url_for('products') }}">Cancel</a><button class="btn btn-primary" type="submit"><i data-lucide="save"></i> {{ 'Save changes' if mode=='Edit' else 'Register product' }}</button></div>
+</form>
+{% endblock %}

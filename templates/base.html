@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}GreenTrace{% endblock %} · Digital Product Passport</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="{{ url_for('dashboard') }}">
+      <span class="brand-mark"><i data-lucide="leaf"></i></span>
+      <span><strong>GreenTrace</strong><small>PRODUCT PASSPORT</small></span>
+    </a>
+    <div class="nav-label">WORKSPACE</div>
+    <nav class="nav">
+      <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' else '' }}"><i data-lucide="layout-dashboard"></i> Overview</a>
+      <a href="{{ url_for('products') }}" class="{{ 'active' if request.endpoint in ['products','add_product','product_detail','edit_product'] else '' }}"><i data-lucide="package"></i> Products <span class="nav-dot"></span></a>
+      <a href="{{ url_for('sustainability') }}" class="{{ 'active' if request.endpoint == 'sustainability' else '' }}"><i data-lucide="sprout"></i> Sustainability</a>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="help-card"><span class="help-icon"><i data-lucide="scan-line"></i></span><strong>Product transparency</strong><p>One passport. Every stage of a product's journey.</p><a href="{{ url_for('products') }}">Explore products <i data-lucide="arrow-up-right"></i></a></div>
+      <div class="profile"><div class="avatar">GT</div><div><strong>GreenTrace Admin</strong><small>Workspace owner</small></div><i data-lucide="more-horizontal"></i></div>
+    </div>
+  </aside>
+  <main class="main-area">
+    <header class="topbar">
+      <button class="icon-btn mobile-menu" id="menuToggle" aria-label="Toggle menu"><i data-lucide="menu"></i></button>
+      <div class="breadcrumb"><span>Workspace</span><i data-lucide="chevron-right"></i><strong>{% block breadcrumb %}Overview{% endblock %}</strong></div>
+      <div class="top-actions">
+        <span class="live-indicator"><span></span> Demo environment</span>
+        <div class="top-avatar">GT</div>
+      </div>
+    </header>
+    <section class="page-content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}<div class="flash-stack">{% for category, message in messages %}<div class="flash {{ category }}"><i data-lucide="{{ 'check-circle-2' if category == 'success' else 'alert-circle' }}"></i>{{ message }}<button onclick="this.parentElement.remove()" aria-label="Dismiss">×</button></div>{% endfor %}</div>{% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+      <footer class="footer"><span>© {{ current_year }} GreenTrace</span><span>Digital Product Passport · Academic Prototype</span></footer>
+    </section>
+  </main>
+</div>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

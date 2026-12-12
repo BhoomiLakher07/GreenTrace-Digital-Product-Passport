@@ -1,15 +1,2 @@
-Flask
-Flask-SQLAlchemy
-Flask-Migrate
-Flask-Login
-Flask-WTF
-PyMySQL
-python-dotenv
-email-validator
-qrcode[pil]
-Pillow
-pandas
-openpyxl
-reportlab
-Flask-Mail
-pytest
+Flask>=3.0,<4.0
+qrcode[pil]>=7.4,<9.0
